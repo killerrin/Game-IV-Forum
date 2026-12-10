@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Unani: Collectables (Python+Pygame Game) [School-Project] · Game-IV Forum</title>
+<link rel="stylesheet" href="archive.css">
+
+</head>
+<body>
+<header class="masthead">
+<a class="brand" href="index.html"><img src="theme/mylogo.png" alt="Game-IV Forum" width="200" height="100"></a>
+</header>
+<nav class="archive-nav" aria-label="Archive"><div><a href="index.html">Forum</a><a href="search.html">Search</a><a href="https://killerrin.github.io/Game-IV-Wikis/">Wiki</a></div><span>Read-only archive</span></nav>
+<main>
+<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">All boards</a> / <a href="board-13.html">Original Content</a></nav>
+<h1>Unani: Collectables (Python+Pygame Game) [School-Project]</h1>
+<article id="msg1854" class="post"><div class="poster"><strong>killer rin</strong><img class="avatar" src="avatars/bda3040bf60dcaa2a0c3a9d1.png" alt="" loading="lazy"></div><div class="post-content"><header><h2>Unani: Collectables (Python+Pygame Game) [School-Project]</h2><span><time datetime="2011-06-21T14:51:01+00:00">2011-06-21 14:51:01 UTC</time> · <a href="#msg1854">#1854</a></span></header><div class="post-body"><div class="align-center">Unani: Collection Game</div><br>
+<div class="align-center"><a href="http://dl.dropbox.com/u/28710254/Unani%20Programming%20FSE/Paint_screen.png">Linked image</a></div><br>
+<hr><br>
+Hey guys for the past month I have been working on a basic game for my computer sciences class. Well as of yesterday I am completely finished the project. Aside from one or two things I could do. I&#x27;m happy with it, and personally I find it better without those 2 things.<br>
+<br>
+<div class="align-center">Installing the Game</div><br>
+So here we go I have included 2 file formats, both everyone here should be able to open, but I created 2 different versions just in case, So just chose your file format of your choice and lets roll!<br>
+<div class="align-center"><a href="http://dl.dropbox.com/u/28710254/Unani%20Programming%20FSE/Unani%20Programming%20FSE.rar">.Rar</a><br>
+<a href="http://dl.dropbox.com/u/28710254/Unani%20Programming%20FSE/Unani%20Programming%20FSE.zip">.Zip</a></div><br>
+<br>
+<br>
+Inside of the zip, you will find everything needed to get it running. Considering I did my project in Python+Pygame you will have to install that. Its a 44mb download when combined together, so it shouldn&#x27;t hurt to much. You can find the installations inside of a folder marked &quot;Installation + README&quot;. so go into that.<br>
+<br>
+First Install python-3.1.1<br>
+Second Install pygame-1.9.1.win32-py2.5<br>
+<br>
+After that it should run. Go back a level into the main game folder and open up &quot;Unani Collection&quot;. If it doesn&#x27;t open, that means your computer is 1 of the few that will need Pyscripter. Go back into the Installation Folder and install &quot;PyScripter-v2.4.1-Setup&quot;.<br>
+Once that&#x27;s done, go back into the main folder and open up &quot;Unani Collection&quot; in Pyscripter and press &quot;Shift+F9&quot; OR click the little green arrow on the toolbar.<br>
+<br>
+<br>
+<div class="align-center">Playing the Game</div><br>
+To play the game, Double click on &quot;Unani Collection&quot; in the main game folder or right click &quot;Unani Collection&quot; and open it in Pyscripter then press Shift+F9.<br>
+<pre>Player 1 Movement: W,S,A,D<br>
+Player 2 Movement: Up,Down,Left,Right<br>
+<br>
+Nyan Mode: Home<br>
+Enter/Exit Siezure Mode: Backspace<br>
+Add/Remove Second Player: Insert  # Works in Normal Game, and in Nyan Mode<br>
+<br>
+NOTE: Activating Nyan Mode will turn on Seizure more. To turn it off press BACKSPACE<br>
+<br>
+Paint-Mode: F7<br>
+Increase Cursor Size: Keypad &quot;+&quot; Sign<br>
+Decrease Cursor Size: Keypad &quot;-&quot; Sign<br>
+Draw White: Left Mouse Button<br>
+Draw Black: Right Mouse Button<br>
+Draw Colors: Middle Mouse Button #Look below for color setting<br>
+Colors:<br>
+Blue=Keypad 1<br>
+Red=Keypad 2<br>
+Green= Keypad 3<br>
+Yellow=Keypad 4<br>
+Pink=Keypad 5<br>
+RandomColor = Keypad 9<br>
+Exit Paint Mode: F7 #Note when you Exit paint it saves a picture of the screen inside of the Game Folder<br>
+<br>
+Close Game: Delete, or X in top right corner<br>
+</pre><br>
+<br>
+<div class="align-center">Making Modifications</div><br>
+If you want you edit code, your going to need Pyscripter (or another editing form.. I prefer Pyscripter) To install Pyscripter, just look above for instructions.<br>
+<br>
+Scroll Down a little to my section that I called &quot;Define Variables, Consts, Lists, Ect Here&quot;<br>
+if you want to edit the game, all of it is done in here.<br>
+<pre>Cursor_Size = The size of the default cursor before changing it in paintmode<br>
+SpaceShip_Speed = Speed of the player in the default game<br>
+Nyan_Speed = Speed of the Nyan Cat in Nyan Mode<br>
+<br>
+unani_collectable = the number of wave 1 collectables that come up<br>
+red_unani_collectable = the number of wave 2 collectables that come up<br>
+blue_unani_collectable = the number of wave 3 collectables that come up<br>
+yellow_unani_collectable =  the number of wave 4 collectables that come up<br>
+unani_rand_collectable =  the number of wave 5 collectables that come up<br>
+<br>
+red_multiplyer = multiplyer of the red collectables on wave 2<br>
+blue_multiplyer = multiplyer of the blue collectables on wave 3<br>
+yellow_multiplyer = multiplyer of the yellow collectables on wave 4<br>
+rand_multiplyer = multiplyer of the rand collectables on wave 5</pre><br>
+<br>
+<br>
+<details><summary>DEFAULT CODE:</summary><br>
+if you screw it up, or want it back to normal copy these lines below OVER the old list.<br>
+<pre>Score = 0 # Used to Keep Track of the Score<br>
+Timer = 180 # 3 Minutes Used for the Timer<br>
+NyanScore = 0 # Score of Nyan<br>
+Cursor_X, Cursor_Y = 0, 0 # Cursor Parameters<br>
+Cursor_Size = 2 # Cursor Size for Paint-Egg<br>
+SpaceShip_Speed = 15 # Space Ship Speed<br>
+Nyan_Speed = 10 # Nyan-Egg Speed<br>
+unani_collectable = 10 # Part 1 Collectables<br>
+red_unani_collectable = 25 # Part 2 Collectables<br>
+blue_unani_collectable = 35 # Part 3 Collectables<br>
+yellow_unani_collectable = 75 # Part 4 Collectabes<br>
+unani_rand_collectable = 2 # Part 4 Collectables<br>
+bg_pos= 0,0 # Background Position<br>
+red_multiplyer = 2<br>
+blue_multiplyer = 3<br>
+yellow_multiplyer = 4<br>
+rand_multiplyer = 2</pre><br>
+<br>
+If you somehow manage to screw up the entire project, I copied the current code into a text document called &quot;Default Code&quot;</details><br>
+<br>
+</div></div></article><article id="msg1855" class="post"><div class="poster"><strong>Tobbs</strong><img class="avatar" src="avatars/06709d95c2a2dcc4a6dabc53.png" alt="" loading="lazy"></div><div class="post-content"><header><h2>Re: Unani: Collectables (Python+Pygame Game) [School-Project]</h2><span><time datetime="2011-06-21T15:20:37+00:00">2011-06-21 15:20:37 UTC</time> · <a href="#msg1855">#1855</a></span></header><div class="post-body">What kind of game is it?</div></div></article><article id="msg1856" class="post"><div class="poster"><strong>killer rin</strong><img class="avatar" src="avatars/bda3040bf60dcaa2a0c3a9d1.png" alt="" loading="lazy"></div><div class="post-content"><header><h2>Re: Unani: Collectables (Python+Pygame Game) [School-Project]</h2><span><time datetime="2011-06-21T15:27:21+00:00">2011-06-21 15:27:21 UTC</time> · <a href="#msg1856">#1856</a></span></header><div class="post-body">Its a collection game.  Pick up the collectables as the song goes on in the background... Essentially its your normal flashgame... except inside of python+Pygame instead of flash<br>
+<br>
+<br>
+EDIT: ADDED a Photo to the OP</div></div></article><article id="msg1857" class="post"><div class="poster"><strong>Tobbs</strong><img class="avatar" src="avatars/06709d95c2a2dcc4a6dabc53.png" alt="" loading="lazy"></div><div class="post-content"><header><h2>Re: Unani: Collectables (Python+Pygame Game) [School-Project]</h2><span><time datetime="2011-06-21T17:48:28+00:00">2011-06-21 17:48:28 UTC</time> · <a href="#msg1857">#1857</a></span></header><div class="post-body"><blockquote><div class="quote-source"><a href="topic-139.html#msg1856">Quote from killer rin</a> · <time datetime="2011-06-21T15:27:21+00:00">2011-06-21 15:27:21 UTC</time></div><br>
+Its a collection game.  Pick up the collectables as the song goes on in the background... Essentially its your normal flashgame... except inside of python+Pygame instead of flash<br>
+<br>
+<br>
+EDIT: ADDED a Photo to the OP<br>
+</blockquote><br>
+<br>
+Hm. Think I&#x27;ll pass. Never have been really fond of collection games.</div></div></article><article id="msg3134" class="post"><div class="poster"><strong>killer rin</strong><img class="avatar" src="avatars/bda3040bf60dcaa2a0c3a9d1.png" alt="" loading="lazy"></div><div class="post-content"><header><h2>Re: Unani: Collectables (Python+Pygame Game) [School-Project]</h2><span><time datetime="2011-07-18T21:42:05+00:00">2011-07-18 21:42:05 UTC</time> · <a href="#msg3134">#3134</a></span></header><div class="post-body">UPDATE<br>
+I have updated the game and removed some of the bugs in it, As well as updated the Readme for the installation to make it easier to understand</div></div></article>
+</main>
+</body>
+</html>

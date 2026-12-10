@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' file:; img-src 'self' file:; script-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>Search the forum · Game-IV Forum</title>
+<link rel="stylesheet" href="archive.css">
+<script src="archive-search.js" defer></script><script src="search-data/boards.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+<a class="brand" href="index.html"><img src="theme/mylogo.png" alt="Game-IV Forum" width="200" height="100"></a>
+</header>
+<nav class="archive-nav" aria-label="Archive"><div><a href="index.html">Forum</a><a href="search.html">Search</a><a href="https://killerrin.github.io/Game-IV-Wikis/">Wiki</a></div><span>Read-only archive</span></nav>
+<main>
+<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">All boards</a></nav>
+<h1>Search the forum</h1>
+<form class="search-form">
+<label>Search posts <input name="query" type="search" required></label>
+<label>Board <select name="board"><option value="">All boards</option></select></label>
+<button type="submit">Search</button>
+</form>
+<noscript>Search requires JavaScript in your browser.</noscript>
+<p class="search-status" role="status"></p>
+<ol class="search-results"></ol>
+<button class="search-more" type="button" hidden>Show more results</button>
+</main>
+</body>
+</html>
