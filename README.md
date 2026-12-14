@@ -32,6 +32,8 @@ The server supports [the archive home](http://127.0.0.1:8000/) and original SMF 
 - Author bars use the backed-up avatars associated with exported authors. External avatars are omitted so browsing never loads them from the network.
 - Topic pagination expands hidden ranges five pages at a time. Use **Go To** to enter a page directly.
 - **Search** works on loopback or from a local file. It searches topic titles, reply subjects, displayed names, and authored post text, and can limit results to one board. Results link to the original archived posts.
+- The archive restores matched public Dropbox images from the WebP copies in `recovered-media/`. It preserves inline images and ordinary links according to the original post markup. The build copies only images referenced by the selected boards.
+- The Frontier the Void 2.0 GM Talk thread is an archive addition credited to killerrin. It includes the GM map and generated sector in PBP Discussion and appears in search.
 - Posts retain their original IDs and display timestamps in UTC. Recognized BBCode formats text and quotes. An unavailable quote source gets a placeholder in place of the excerpt. Unclosed quote tags can also produce a placeholder. External media are ordinary links. Some legacy formatting and SMF actions have no static equivalent.
 - The generator reads a fixed set of SQL columns and redacts email and IP literals it recognizes in exported text. Both generated directories are Git-ignored. `--replace` rebuilds a recognized archive directory and rejects directories with files outside its manifest.
 

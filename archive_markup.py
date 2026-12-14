@@ -6,6 +6,8 @@ from ipaddress import ip_address
 import re
 from urllib.parse import unquote, urlsplit
 
+from archive_media import dropbox_image_key
+
 EMAIL = re.compile(r"[\w.!#$%&'*+/=?^_{|}~-]+@(?:[\w-]+\.)+[\w-]+", re.I)
 IP = re.compile(r"(?<![\w.])(?:\d{1,3}(?:\.\d{1,3}){3}|[0-9a-f:.]*:[0-9a-f:.]*:[0-9a-f:.]*)(?!\w|\.\d)", re.I)
 URL = re.compile(r"(?:https?://|www\.|(?<![\w/])(?:\./|/)?index\.php\?)[^\s<>\"'\[\]]+", re.I)
@@ -89,12 +91,14 @@ def legacy_destination(query, fragment, boards, topics, posts, assets, page_size
 
 
 class Markup:
-    def __init__(self, hosts, boards, topics, posts, assets, page_size=25, *, smileys=None):
+    def __init__(self, hosts, boards, topics, posts, assets, page_size=25, *, smileys=None, recover_image=None):
         self.hosts = hosts
         self.routes = (boards, topics, posts, assets, page_size)
         self.unresolved = Counter()
         self.unsupported = Counter()
         self.quotes = 0
+        self.recover_image = recover_image or {}.get
+        self.recovered_embeds = 0
         self.smileys = smileys or {}
         self.smiley_pattern = None
         if self.smileys:
@@ -150,6 +154,9 @@ class Markup:
         return value
 
     def link(self, raw, label=None):
+        image = self.recover_image(dropbox_image_key(raw))
+        if image:
+            return f'<a href="{escape(image.path)}">{plain_html(label or image.label)}</a>'
         href = self.resolve(raw)
         if href is None:
             if label and unescape(label).strip() != unescape(raw).strip():
@@ -232,8 +239,14 @@ class Markup:
                         parts.append("[email removed]")
                     elif name in {"url", "iurl"}:
                         parts.append(self.link(arg or inner.strip(), inner if arg else None))
+                    elif name == "img" and (image := self.recover_image(dropbox_image_key(inner))):
+                        self.recovered_embeds += 1
+                        parts.append(
+                            f'<a class="recovered-image" href="{escape(image.path)}">'
+                            f'<img src="{escape(image.path)}" alt="{plain_html(image.label)}" '
+                            f'width="{image.width}" height="{image.height}" loading="lazy" decoding="async"></a>')
                     elif name in MEDIA:
-                        # Keep historical media as links, with no network fetch on page load.
+                        # Keep other historical media as links.
                         parts.append(self.link(inner.strip(), "Linked image" if name == "img" else "Linked media"))
                     elif name in {"code", "nobbc"}:
                         tag = "pre" if name == "code" else "span"

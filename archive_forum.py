@@ -14,6 +14,7 @@ from urllib.parse import quote, unquote, urlsplit
 from zipfile import ZipFile
 
 from archive_markup import Markup, legacy_destination, plain_html, privacy_text, timestamp
+from archive_media import DIRECTORY, RecoveredMedia
 from archive_search import SearchIndex, browser_script
 from smf_dump import read_rows
 
@@ -228,6 +229,12 @@ def read_data(sql):
     return data
 
 
+FRONTIER_GM_BOARD = "4"
+FRONTIER_GM_PAGE = "frontier-the-void-2-gm-talk.html"
+FRONTIER_GM_TITLE = "Frontier the Void 2.0 GM Talk"
+FRONTIER_GM_BYLINE = 'Archive addition · <time datetime="2026-12-14">December 14, 2026</time>'
+
+
 def write_page(dest, name, title, breadcrumb, body, scripts=()):
     script_tags = "".join(f'<script src="{script}" defer></script>' for script in scripts)
     script_policy = "script-src 'self' file:; " if scripts else ""
@@ -256,6 +263,39 @@ def write_page(dest, name, title, breadcrumb, body, scripts=()):
 </html>
 """
     (dest / name).write_text(document, encoding="utf-8")
+
+
+def write_frontier_gm_thread(dest, breadcrumb, search, topic_paths):
+    source = Path(__file__).with_name("frontier-gm")
+    (dest / source.name).mkdir()
+    files = [f"{source.name}/{name}" for name in ("gm-map.png", "star-sector.txt", "star-sector.xml")]
+    for path in files:
+        (dest / path).write_bytes((source / Path(path).name).read_bytes())
+    map_path, text_path, xml_path = files
+    related = []
+    for key, label in (("703", "Frontier the Void 2.0 OOC thread"), ("704", "Frontier the Void 2.0 game thread")):
+        if key in topic_paths:
+            related.append(f'<li><a href="{topic_paths[key][0]}">{label}</a></li>')
+    related_html = '<h3>Related threads</h3><ul>' + "".join(related) + "</ul>" if related else ""
+    body = f"""
+<h3>GM Map</h3>
+<p><a href="{map_path}"><img src="{map_path}" alt="Frontier the Void 2.0 GM map" width="2000" height="1084"></a></p>
+<h3>Generated Sector</h3>
+<ul>
+<li><a href="{text_path}" download>Star Sector (plain text)</a></li>
+<li><a href="{xml_path}" download>Star Sector (XML)</a></li>
+</ul>
+{related_html}"""
+    search.add(FRONTIER_GM_PAGE + "#gm-materials", FRONTIER_GM_TITLE, "killerrin", "", body)
+    article = f"""<article class="post" id="gm-materials">
+<div class="poster"><strong>killerrin</strong></div>
+<div class="post-content">
+<header><h2>GM materials</h2><span>{FRONTIER_GM_BYLINE}</span></header>
+<div class="post-body">{body}</div>
+</div>
+</article>"""
+    write_page(dest, FRONTIER_GM_PAGE, FRONTIER_GM_TITLE, breadcrumb, article)
+    return [FRONTIER_GM_PAGE, *files]
 
 
 def page_links(pages, current, topic_id):
@@ -328,15 +368,18 @@ def generate(sql, backup, dest, selected):
     avatars = collect_avatars(data["attachments"], data["members"], posts, settings, backup, dest)
     search = SearchIndex(dest)
     theme_assets, smileys = copy_theme_assets(backup, dest, settings, data["smileys"])
-    markup = Markup(hosts, included, topic_paths, post_paths, assets, page_size, smileys=smileys)
+    media = RecoveredMedia(Path(__file__).with_name(DIRECTORY))
+    markup = Markup(hosts, included, topic_paths, post_paths, assets, page_size,
+                    smileys=smileys, recover_image=media.get)
     board_urls = {}
+    supplemental_files = []
     topic_lists = defaultdict(list)
     for key, topic in topics.items():
         topic_lists[topic["id_board"]].append(key)
 
     def board_item(key):
         label = plain_html(boards[key]["name"])
-        count = len(topic_lists[key])
+        count = len(topic_lists[key]) + (key == FRONTIER_GM_BOARD)
         return f'<li><a href="board-{key}.html">{label}</a><span>{count:,} topics</span></li>'
 
     top_crumb = '<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">All boards</a></nav>'
@@ -349,7 +392,13 @@ def generate(sql, backup, dest, selected):
         children = '<h2>Subboards</h2><ul class="index-list">' + "".join(subboards) + "</ul>" if subboards else ""
         ordered = sorted(topic_lists[board_id], key=lambda key: (
             int(topics[key]["is_sticky"]), int(by_topic[key][-1]["id_msg"])), reverse=True)
+        breadcrumb = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">All boards</a>'
+                      f' / <a href="{board_urls[board_id]}">{board_name}</a></nav>')
         rows = []
+        if board_id == FRONTIER_GM_BOARD:
+            supplemental_files = write_frontier_gm_thread(dest, breadcrumb, search, topic_paths)
+            rows.append(f'<li><div><a href="{FRONTIER_GM_PAGE}">{FRONTIER_GM_TITLE}</a>'
+                        f'<small>killerrin · {FRONTIER_GM_BYLINE}</small></div><span>1 post</span></li>')
         for key in ordered:
             first = posts[topics[key]["id_first_msg"]]
             topic_title = privacy_text(first["subject"]) or "Untitled topic"
@@ -358,8 +407,6 @@ def generate(sql, backup, dest, selected):
             rows.append(f'<li><div><a href="{topic_paths[key][0]}">{subject}</a>'
                         f'<small>{plain_html(first["poster_name"])} · {timestamp(first["poster_time"])}</small>'
                         f'</div><span>{count:,} posts</span></li>')
-            breadcrumb = (f'<nav class="crumb" aria-label="Breadcrumb"><a href="index.html">All boards</a>'
-                          f' / <a href="{board_urls[board_id]}">{board_name}</a></nav>')
             for index, page in enumerate(topic_paths[key]):
                 articles = []
                 for post in by_topic[key][index * page_size:(index + 1) * page_size]:
@@ -383,7 +430,9 @@ def generate(sql, backup, dest, selected):
                         f'<div class="post-body">{body}</div>{attachments}</div></article>')
                 nav = page_links(topic_paths[key], index, key)
                 scripts = ("archive-pagination.js",) if nav else ()
-                write_page(dest, page, subject, breadcrumb, nav + "".join(articles) + nav, scripts)
+                related = (f'<p><a href="{FRONTIER_GM_PAGE}">{FRONTIER_GM_TITLE}</a></p>'
+                           if board_id == FRONTIER_GM_BOARD and key in {"703", "704"} and index == 0 else "")
+                write_page(dest, page, subject, breadcrumb, related + nav + "".join(articles) + nav, scripts)
         table = '<ul class="index-list">' + "".join(rows) + "</ul>" if rows else "<p>No archived topics.</p>"
         write_page(dest, board_urls[board_id], board_name, top_crumb, children + "<h2>Topics</h2>" + table)
 
@@ -409,7 +458,9 @@ def generate(sql, backup, dest, selected):
     browser_files = ["search.html", *search_files,
                      *(browser_script(dest, name) for name in ("archive-search.js", "archive-pagination.js"))]
     (dest / "archive.css").write_bytes(Path(__file__).with_name("archive.css").read_bytes())
+    recovered_files = media.write_used(dest)
     manifest = {"schema": SCHEMA, "boards": board_urls, "topics": topic_paths,
+                "recovered_files": recovered_files, "supplemental_files": supplemental_files,
                 "posts": post_paths, "theme_assets": theme_assets, "browser_files": browser_files,
                 "avatar_files": sorted(set(avatars.values())), "assets": {key: {field: value[field] for field in ("topic", "path")}
                                                for key, value in assets.items()}, "page_size": page_size}
@@ -423,7 +474,9 @@ def generate(sql, backup, dest, selected):
                      "topic_pages": sum(map(len, topic_paths.values())),
                      "attachments": len(assets) - len(set(thumbnails.values())),
                      "thumbnails": len(set(thumbnails.values())), "quotes": markup.quotes, "smiley_codes": len(smileys),
-                     "authors_with_avatars": len(avatars)},
+                     "authors_with_avatars": len(avatars), "recovered_images": len(recovered_files),
+                     "recovered_embeds": markup.recovered_embeds,
+                     "supplemental_topics": int(bool(supplemental_files))},
         "excluded_post_attachments": dict(skipped_files),
         "attachment_errors": errors,
         "attachment_size_mismatches": mismatches,
@@ -435,6 +488,7 @@ def generate(sql, backup, dest, selected):
 def output_files(manifest):
     return {"index.html", "archive.css", MANIFEST, *manifest.get("theme_assets", ()),
             *manifest.get("browser_files", ()), *manifest.get("avatar_files", ()),
+            *manifest.get("recovered_files", ()), *manifest.get("supplemental_files", ()),
             *manifest["boards"].values(),
             *(name for names in manifest["topics"].values() for name in names),
             *(info["path"] for info in manifest["assets"].values())}

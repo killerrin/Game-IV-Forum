@@ -13,8 +13,9 @@ from uuid import uuid4
 from archive_forum import (MANIFEST, SCHEMA, ThreadingHTTPServer, guest_attachment_permission,
                            guest_boards, output_files, serve)
 from archive_markup import Markup, privacy_text
-from archive_forum import page_links, topic_page_names
+from archive_forum import page_links, topic_page_names, write_frontier_gm_thread
 from archive_search import searchable_text
+from archive_media import RecoveredImage, dropbox_image_key
 from smf_dump import COLUMN
 
 
@@ -144,6 +145,40 @@ class ArchiveTest(unittest.TestCase):
         self.assertIn('data-topic="151"', html)
         self.assertIn('min="1" max="20"', html)
         self.assertIn('Go To', html)
+
+    def test_recovered_images_preserve_embedding_and_plain_links(self):
+        url = "http://dl.dropbox.com/u/42/Map%20Name.png"
+        image = RecoveredImage("map.webp", "Map Name", 800, 600)
+        self.markup.recover_image = {"/u/42/map name.png": image}.get
+        embedded = self.markup.render(f"[img]{url}[/img]")
+        self.assertIn('<img src="recovered-media/map.webp" alt="Map Name" width="800" height="600"', embedded)
+        self.assertEqual(self.markup.render(f"[url={url}]Map[/url]"),
+                         '<a href="recovered-media/map.webp">Map</a>')
+        hidden = self.markup.render(f"[quote author=A link=topic=152.msg25][img]{url}[/img][/quote]")
+        self.assertNotIn("map.webp", hidden)
+        self.assertNotIn("<img", self.markup.render("[img]https://example.test/photo.png[/img]"))
+
+    def test_dropbox_image_keys_normalize_only_public_file_urls(self):
+        self.assertEqual(dropbox_image_key("https://dl.dropboxusercontent.com/u/42/Map%20Name.png"),
+                         "/u/42/map name.png")
+        self.assertIsNone(dropbox_image_key("https://example.test/u/42/Map%20Name.png"))
+        self.assertIsNone(dropbox_image_key("https://dl.dropbox.com/s/secret/Map.png"))
+
+    def test_frontier_gm_thread_has_attribution_search_and_downloads(self):
+        root = Path(gettempdir()) / ("game-iv-test-" + uuid4().hex)
+        root.mkdir()
+        self.addCleanup(rmtree, root)
+        with patch("archive_forum.SearchIndex") as index:
+            filenames = write_frontier_gm_thread(root, "", index, {"703": ["topic-703.html"]})
+        html = (root / filenames[0]).read_text(encoding="utf-8")
+        self.assertIn("Frontier the Void 2.0 GM Talk", html)
+        self.assertIn("<strong>killerrin</strong>", html)
+        self.assertIn("Archive addition", html)
+        self.assertIn("topic-703.html", html)
+        self.assertEqual(len(filenames), 4)
+        self.assertTrue(all((root / name).is_file() for name in filenames))
+        self.assertEqual(index.add.call_args.args[:3],
+                         (filenames[0] + "#gm-materials", "Frontier the Void 2.0 GM Talk", "killerrin"))
 
     def test_search_uses_visible_authored_text(self):
         html = ('my <strong>public</strong> post<br>line two <a href="secret">link</a>'
