@@ -175,6 +175,8 @@ class ArchiveTest(unittest.TestCase):
         self.assertIn("<strong>killerrin</strong>", html)
         self.assertIn("Archive addition", html)
         self.assertIn("topic-703.html", html)
+        self.assertIn('href="https://github.com/killerrin/Frontier-The-Void-GMTools"', html)
+        self.assertIn('href="https://github.com/killerrin/Fotiv-Automator"', html)
         self.assertEqual(len(filenames), 4)
         self.assertTrue(all((root / name).is_file() for name in filenames))
         self.assertEqual(index.add.call_args.args[:3],

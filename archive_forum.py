@@ -285,6 +285,11 @@ def write_frontier_gm_thread(dest, breadcrumb, search, topic_paths):
 <li><a href="{text_path}" download>Star Sector (plain text)</a></li>
 <li><a href="{xml_path}" download>Star Sector (XML)</a></li>
 </ul>
+<h3>GM tools</h3>
+<ul>
+<li><a href="https://github.com/killerrin/Frontier-The-Void-GMTools">Frontier the Void GM Tools</a></li>
+<li><a href="https://github.com/killerrin/Fotiv-Automator">Fotiv Automator</a></li>
+</ul>
 {related_html}"""
     search.add(FRONTIER_GM_PAGE + "#gm-materials", FRONTIER_GM_TITLE, "killerrin", "", body)
     article = f"""<article class="post" id="gm-materials">
