@@ -251,6 +251,7 @@ def write_page(dest, name, title, breadcrumb, body, scripts=()):
 <h1>{title}</h1>
 {body}
 </main>
+<footer class="archive-footer"><a href="https://github.com/killerrin/Game-IV-Forum">GitHub repository</a></footer>
 </body>
 </html>
 """
