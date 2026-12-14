@@ -265,7 +265,7 @@ def write_page(dest, name, title, breadcrumb, body, scripts=()):
     (dest / name).write_text(document, encoding="utf-8")
 
 
-def write_frontier_gm_thread(dest, breadcrumb, search, topic_paths):
+def write_frontier_gm_thread(dest, breadcrumb, search, topic_paths, excerpts=()):
     source = Path(__file__).with_name("frontier-gm")
     (dest / source.name).mkdir()
     files = [f"{source.name}/{name}" for name in ("gm-map.png", "star-sector.txt", "star-sector.xml")]
@@ -297,6 +297,22 @@ def write_frontier_gm_thread(dest, breadcrumb, search, topic_paths):
 <div class="post-content">
 <header><h2>GM materials</h2><span>{FRONTIER_GM_BYLINE}</span></header>
 <div class="post-body">{body}</div>
+</div>
+</article>"""
+    if excerpts:
+        article += '<h2>GM correspondence</h2><p>Game-related excerpts from private correspondence.</p>'
+    for number, post in enumerate(excerpts, 1):
+        anchor = f"gm-correspondence-{number}"
+        author = plain_html(post["author"])
+        title = plain_html(post["title"])
+        paragraphs = "".join(f'<p>{plain_html(p).replace(chr(10), "<br>")}</p>'
+                             for p in post["body"].split("\n\n"))
+        search.add(FRONTIER_GM_PAGE + "#" + anchor, FRONTIER_GM_TITLE, post["author"], post["title"], paragraphs)
+        article += f"""<article class="post" id="{anchor}">
+<div class="poster"><strong>{author}</strong></div>
+<div class="post-content">
+<header><h2>{title}</h2><span>{timestamp(post["time"])} · <a href="#{anchor}">Post link</a></span></header>
+<div class="post-body">{paragraphs}</div>
 </div>
 </article>"""
     write_page(dest, FRONTIER_GM_PAGE, FRONTIER_GM_TITLE, breadcrumb, article)
@@ -339,7 +355,7 @@ def topic_page_names(topic_id, size, page_size):
             for i in range((size + page_size - 1) // page_size)]
 
 
-def generate(sql, backup, dest, selected):
+def generate(sql, backup, dest, selected, gm_excerpts=()):
     data = read_data(sql)
     settings = {key: row["value"] for key, row in data["settings"].items()}
     maintenance, hosts = backup_config(backup)
@@ -401,9 +417,11 @@ def generate(sql, backup, dest, selected):
                       f' / <a href="{board_urls[board_id]}">{board_name}</a></nav>')
         rows = []
         if board_id == FRONTIER_GM_BOARD:
-            supplemental_files = write_frontier_gm_thread(dest, breadcrumb, search, topic_paths)
+            supplemental_files = write_frontier_gm_thread(dest, breadcrumb, search, topic_paths, gm_excerpts)
+            post_count = len(gm_excerpts) + 1
+            post_label = "post" if post_count == 1 else "posts"
             rows.append(f'<li><div><a href="{FRONTIER_GM_PAGE}">{FRONTIER_GM_TITLE}</a>'
-                        f'<small>killerrin · {FRONTIER_GM_BYLINE}</small></div><span>1 post</span></li>')
+                        f'<small>killerrin · {FRONTIER_GM_BYLINE}</small></div><span>{post_count:,} {post_label}</span></li>')
         for key in ordered:
             first = posts[topics[key]["id_first_msg"]]
             topic_title = privacy_text(first["subject"]) or "Untitled topic"
@@ -519,7 +537,7 @@ def check_replace(output, replace):
             raise ValueError("Output contains files or directories outside the archive manifest")
 
 
-def publish(sql, archive, output, selected, replace):
+def publish(sql, archive, output, selected, replace, gm_excerpts=()):
     if output.is_symlink() or getattr(output, "is_junction", lambda: False)():
         raise ValueError("Output cannot be a symlink or junction")
     output = output.resolve()
@@ -538,7 +556,7 @@ def publish(sql, archive, output, selected, replace):
         dest = temporary / "new"
         dest.mkdir()
         with ZipFile(archive) as backup:
-            report = generate(sql, backup, dest, selected)
+            report = generate(sql, backup, dest, selected, gm_excerpts)
         if report["attachment_errors"]:
             raise ValueError(json.dumps(report, indent=2))
         check_replace(output, replace)
@@ -617,13 +635,16 @@ def main():
     build.add_argument("--output", type=Path, required=True)
     build.add_argument("--board", action="append", help="Export only this guest-visible board ID")
     build.add_argument("--replace", action="store_true", help="Replace a previously generated archive directory")
+    build.add_argument("--gm-excerpts", type=Path, help="Include reviewed Frontier GM correspondence from a local JSON file")
     server = commands.add_parser("serve", help="Serve the archive on loopback with legacy SMF redirects")
     server.add_argument("--output", type=Path, required=True)
     server.add_argument("--port", type=int, default=8000)
     args = cli.parse_args()
     try:
         if args.command == "build":
-            print(json.dumps(publish(args.sql, args.zip, args.output.absolute(), args.board, args.replace), indent=2))
+            gm_excerpts = json.loads(args.gm_excerpts.read_text(encoding="utf-8")) if args.gm_excerpts else ()
+            print(json.dumps(publish(args.sql, args.zip, args.output.absolute(), args.board, args.replace,
+                                     gm_excerpts), indent=2))
         else:
             serve(args.output, args.port)
     except (OSError, ValueError) as error:

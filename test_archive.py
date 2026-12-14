@@ -182,6 +182,21 @@ class ArchiveTest(unittest.TestCase):
         self.assertEqual(index.add.call_args.args[:3],
                          (filenames[0] + "#gm-materials", "Frontier the Void 2.0 GM Talk", "killerrin"))
 
+    def test_reviewed_correspondence_posts_keep_author_date_and_search_anchor(self):
+        root = Path(gettempdir()) / ("game-iv-test-" + uuid4().hex)
+        root.mkdir()
+        self.addCleanup(rmtree, root)
+        excerpt = {"author": "Grif101", "time": 1453075200,
+                   "title": "FTL rules", "body": "First draft\n\nUse <three> actions."}
+        with patch("archive_forum.SearchIndex") as index:
+            files = write_frontier_gm_thread(root, "", index, {}, [excerpt])
+        html = (root / files[0]).read_text("utf-8")
+        self.assertIn('id="gm-correspondence-1"', html)
+        self.assertIn("<strong>Grif101</strong>", html)
+        self.assertIn("2016-01-18", html)
+        self.assertIn("<p>First draft</p><p>Use &lt;three&gt; actions.</p>", html)
+        self.assertEqual(index.add.call_args.args[0], files[0] + "#gm-correspondence-1")
+
     def test_search_uses_visible_authored_text(self):
         html = ('my <strong>public</strong> post<br>line two <a href="secret">link</a>'
                 '<blockquote>quoted post <blockquote>nested</blockquote></blockquote> tail')
